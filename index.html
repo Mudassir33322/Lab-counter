@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neo Glass Stop Counter</title>
+
+  <style>
+    /* ===== General Styling ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      padding: 20px;
+    }
+
+    /* ===== Clock Container ===== */
+    .clock {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 30px 50px;
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+      transition: all 0.3s ease;
+    }
+
+    /* ===== Time Boxes ===== */
+    .time {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      min-width: 100px;
+      color: #00e5ff;
+    }
+
+    .label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* ===== Buttons ===== */
+    .btns {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+    }
+
+    button:hover {
+      background: #00e5ff;
+      color: #000;
+      box-shadow: 0 0 25px #00e5ff;
+    }
+
+    /* ===== Responsive Design ===== */
+    @media (max-width: 768px) {
+      .time {
+        font-size: 2rem;
+        min-width: 80px;
+      }
+
+      .clock {
+        padding: 20px 25px;
+      }
+
+      button {
+        font-size: 0.9rem;
+        padding: 10px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .time {
+        font-size: 1.6rem;
+        min-width: 70px;
+      }
+
+      .label {
+        font-size: 0.8rem;
+      }
+
+      .clock {
+        gap: 10px;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="clock">
+    <div class="time"><span id="hours">00</span><span class="label">HRS</span></div>
+    <div class="time"><span id="minutes">00</span><span class="label">MIN</span></div>
+    <div class="time"><span id="seconds">00</span><span class="label">SEC</span></div>
+    <div class="time"><span id="milliseconds">000</span><span class="label">MS</span></div>
+  </div>
+
+  <div class="btns">
+    <button id="startBtn">Start</button>
+    <button id="stopBtn">Stop</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let updatedTime = 0;
+    let difference = 0;
+    let timerInterval;
+    let running = false;
+
+    const hours = document.getElementById("hours");
+    const minutes = document.getElementById("minutes");
+    const seconds = document.getElementById("seconds");
+    const milliseconds = document.getElementById("milliseconds");
+
+    document.getElementById("startBtn").onclick = () => {
+      if (!running) {
+        startTime = new Date().getTime() - difference;
+        timerInterval = setInterval(runTimer, 10);
+        running = true;
+      }
+    };
+
+    document.getElementById("stopBtn").onclick = () => {
+      clearInterval(timerInterval);
+      running = false;
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      clearInterval(timerInterval);
+      running = false;
+      difference = 0;
+      updateDisplay(0, 0, 0, 0);
+    };
+
+    function runTimer() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let hrs = Math.floor((difference / (1000 * 60 * 60)) % 24);
+      let mins = Math.floor((difference / (1000 * 60)) % 60);
+      let secs = Math.floor((difference / 1000) % 60);
+      let millis = Math.floor(difference % 1000);
+
+      updateDisplay(hrs, mins, secs, millis);
+    }
+
+    function updateDisplay(h, m, s, ms) {
+      hours.textContent = h.toString().padStart(2, "0");
+      minutes.textContent = m.toString().padStart(2, "0");
+      seconds.textContent = s.toString().padStart(2, "0");
+      milliseconds.textContent = ms.toString().padStart(3, "0");
+    }
+  </script>
+</body>
+</html>
